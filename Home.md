@@ -137,20 +137,25 @@ c) new element for displaying facets.
 The `facets.js` gathers the Set No. and No.of recs. and calls cgi script `facets.cgi` using AJAX. This cgi script in CSH is just a simple redirection, which calls Perl script `facets.pl` with two arguments (set no., no. of recs.). The Perl script retrieves doc. numbers of the current search set calling X-server API op=present. Knowing these doc numbers, the script retrieves the relevant facet values as acc headings from Oracle z01, z02 tables in the BIB base, using the setting in osu_facets configuration file. The data are formatted in XML and returned to client, where they are processed again by `facets.js` and displayed.
 
 ###II.1. Perl script facets.pl
-Create a directory `./facets` somewhere in your ALEPH filesystem accessible fully by your Aleph Linux user, where you are used to place your own extensions, additions or so. Make a subdirectory under it: `./facets/tmp` , which is used for temporary storing of facets for each search set to avoid repeated redundant calling API and database. This `./tmp` directory is regularly cleared by the Perl script. Simply said do:
+Create a directory `./facets` somewhere in your ALEPH filesystem accessible fully by your Aleph Linux user, where you are used to place your own extensions, additions or so. Make a subdirectory under it: `./facets/tmp` , which is used for temporary storing of facets for each search set to avoid repeated redundant calling API and database. This `./tmp` directory is regularly cleared by the Perl script. Simply said do:      
+
      cd {{dir_upon_your_decision}}
      mkdir facets
      mkdir facets/tmp
 Take/download the file `facets.pl` and save it in this `…/facets` directory.
-Edit the file `facets.pl` and replace the line 19 – definition of variable `$configFile`
+Edit the file `facets.pl` and replace the line 19 – definition of variable `$configFile`     
+
      my $configFile='/exlibris/aleph/u2X_X/xxx01/tab/osu_facets';
+
 to real full path of your BIB tab directory.   
 
-Now, you should also check if all needed modules of Perl are installed. Try to run following commands in Linux commandline:
+Now, you should also check if all needed modules of Perl are installed. Try to run following commands in Linux commandline:     
+
      $aleph_product/local/perl/bin/perldoc -l XML::XPath 
      $aleph_product/local/perl/bin/perldoc -l DBI
      $aleph_product/local/perl/bin/perldoc -l LWP
      $aleph_product/local/perl/bin/perldoc -l POSIX 
+
 All these command should return a path and filename for the particular module.
 If you meet the response: _No documentation found for "…"_, this Perl module is missing in your system and must be added.
 
@@ -168,15 +173,18 @@ If you do not find these lines in the httpd.conf file, add them and restart Apac
 
 Take/download the script `facets.cgi` and save it to the directory set for CGI usage. This may be, according to settings above, the dir: `/exlibris/aleph/u2X_X/alephe/apache/cgi-bin` or simply `$httpd_root/cgi-bin`
 
-Makes this script executable
+Makes this script executable   
+
      chmod +x facets.cgi
 
-Edit the file `facets.cgi` and set two variables on lines 3 and 4:
+Edit the file `facets.cgi` and set two variables on lines 3 and 4:    
+
      set facets_dir="{{some_dir_upon_to_your_decision}}/facets/"   -  this is directory where you have saved the facets.pl Perl 
      perl_location="/exlibris/aleph/a2X_X/product/local/perl/bin/perl"   - this is path to Perl used for execution of the Perl script. If you use ALEPH distribution of Perl, just modify the path here to version and instance of your system (a20_1, a22_2 etc.).
 
 ###II.3. Javascript facets.js
-Make a directory `./facets` in your “htdocs” directory
+Make a directory `./facets` in your “htdocs” directory     
+
      mkdir $httpd_root/htdocs/facets
 Take/download the file `facets.js` and save it to this dir.
 Of course, you can also use other directories defined in Apache, like directly $httpd_root/htdocs/ , but change this path also in OPAC templates, when the script is called.
@@ -185,13 +193,15 @@ Of course, you can also use other directories defined in Apache, like directly $
 Note that if you use more bases in OPAC (including authority or external Z39.50 bases), you should make this settings in files defined for the desired BIB base only, so with suffix of this base (like “-xxx01”), or have/make this specific base based setting for templates for all other used bases.
 
 **II.4.1. File/template short-2-head**   
-Anywhere in the body section of the file (might at the end) insert the following two lines:
+Anywhere in the body section of the file (might at the end) insert the following two lines:     
+
      <span id="getSearchSet4facets" style="display:none;">$2200</span>
      <span id="getNoOfRecs4facets" style="display:none;">$0300</span>
 These are two hidden html elements that store Search Set Number and Number of Records Found from ALEPH placeholders. They are used later by facet methods in `facet.js`   
 
 **II.4.2. File/template short-tail**
-Somewhere at the end (might before “<include> copyrights”) insert the following lines
+Somewhere at the end (might before “<include> copyrights”) insert the following lines     
+
      <script type="text/javascript" src="/facets/facets.js"></script> <!--set the path to the javascript file-->
      <script type="text/javascript">
         var facets=facets || new Object();
@@ -204,11 +214,13 @@ Somewhere at the end (might before “<include> copyrights”) insert the follow
      </script>
 
 This is loading of external facets.js script, setting some values and calling the facet methods.
-Two of these newly added lines also need adjustment to your local environment. These to be modified are:
+Two of these newly added lines also need adjustment to your local environment. These to be modified are:    
+
      facets.serverSideScriptPath='/cgi-bin/facets.cgi' //set URL path to the cgi script according to your situation
      facets.lang = 'eng' //language code according to {{dollar}}data_tab/osu_facets settings. Use different values in different www_f_{{lng}} directories
 
-**II.4.3  Add a new html element** with attribute id=”facets” to some of the short-results OPAC templates. Like
+**II.4.3  Add a new html element** with attribute id=”facets” to some of the short-results OPAC templates. Like    
+
      <div id=”facets”></div>
 It will be used for displaying facets after their getting through AJAX and processing.
 Still, the definition of the html element for displaying facets might be more sophisticated, due to definition of CSS, floating or reserving space before AJAX loading. Cf. the following chapter for II.4.3.1. for possible setting this tested at University of Ostrava.
@@ -218,21 +230,25 @@ Using this example, facets are added to the right side of the table with short-r
 The table with short-results and other contents after it must be inserted to a new div element with id=”main_contents” for proper setting of element floating. Cf. live version at [http://aleph.osu.cz](http://aleph.osu.cz)
 
 1. File/template `short-include-2`
-Before the table with navigation through results (Records of…, Jump to, Next Page, Previous Page), i,e, before default code lines:
+Before the table with navigation through results (Records of…, Jump to, Next Page, Previous Page), i,e, before default code lines:    
+
      <table border=0 width=100%>
        <tr>
          <td class=text3 id=bold width=20% nowrap>
           Records $0100 -$0200 of $0300 (maximum display and sort is $4500 records)
        </td>
 
-insert a start of the main content div:
+insert a start of the main content div:     
+
      <div id="main_content"><!--used for facets display and floating-->
 
 2. File/template `short-tail`
-Before the line
+Before the line     
+
      <include>copyrights
 
-insert the following code:
+insert the following code:     
+
      </div>
      <div id="facets">&nbsp;<!--this space is required for reserving space on page before loading AJAX, do not remove--><h2 style="display: none; white-space: nowrap;">Filter results: <img src="&icon_path/close2.png" style="height: 15px; cursor: pointer;" alt="(X)" title="Hide this selection of filters" onmouseover="this.border='1px';" onmouseout="this.border='0';" onclick="document.getElementById( facets.targetElementID ).innerHTML=''; (document.getElementById('main_content') || document.createElement('span')).style.width='100%';"/></h2></div>
       
@@ -253,7 +269,8 @@ This code consists of closing div (</div>) for the id=”main_content” element
 Simple `facets.ask();` at the end of the script is replaced here by condition check of browser window width and suppression of facet displaying in too narrow windows/displays. The minimal window width is set to 980 pixels here. Note that this min. width may change its ideal values according to local setting of contents and columns in the short-table with results. Tested browsers do not want to narrow tables together with window ad infinitum, but at certain level that would cause nasty text breaking stop the table narrowing and hide a part of it using horizontal ruler for navigation. You should test the ideal value according to local settings.   
 
 3. CSS
-In the `$httpd_root/htdocs/exlibris.css` (or any other CSS definition if you use such), add the following definition for “main_content” and “facets” elements.
+In the `$httpd_root/htdocs/exlibris.css` (or any other CSS definition if you use such), add the following definition for “main_content” and “facets” elements.     
+
      * { box-sizing: border-box; }
      #main_content { width: 85%; float: left; margin-right: 1eM; overflow: hidden;}
      #facets {  font-size: 70%;}
