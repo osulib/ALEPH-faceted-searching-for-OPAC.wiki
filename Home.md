@@ -189,3 +189,75 @@ Anywhere in the body section of the file (might at the end) insert the following
      <span id="getSearchSet4facets" style="display:none;">$2200</span>
      <span id="getNoOfRecs4facets" style="display:none;">$0300</span>
 These are two hidden html elements that store Search Set Number and Number of Records Found from ALEPH placeholders. They are used later by facet methods in `facet.js`   
+
+**II.4.2. File/template short-tail**
+Somewhere at the end (might before “<include> copyrights”) insert the following lines
+     <script type="text/javascript" src="/facets/facets.js"></script> <!--set the path to the javascript file-->
+     <script type="text/javascript">
+        var facets=facets || new Object();
+        facets.serverSideScriptPath='/cgi-bin/facets.cgi' //set URL path to the cgi script according to your situation
+        facets.noOfRecs = Number( ( (document.getElementById('getNoOfRecs4facets') || document.createElement('span')).innerHTML.match(/[0-9]+/) || '0')[0] ); //the element 'getNoOfRecs4facets' in short-2-head opac template should contain placheolder $0300, which stands for amount of records found
+        facets.lang = 'eng' //language code according to {{dollar}}data_tab/osu_facets settings. Use different values in different www_f_{{lng}} directories
+        facets.targetElementID = 'facets' //id attribute of html element, where facet should be displayed
+        facets.serverFurl = '&server_f'.replace(/http[s]*:/, window.location.protocol);
+        facets.ask();
+     </script>
+
+This is loading of external facets.js script, setting some values and calling the facet methods.
+Two of these newly added lines also need adjustment to your local environment. These to be modified are:
+     facets.serverSideScriptPath='/cgi-bin/facets.cgi' //set URL path to the cgi script according to your situation
+     facets.lang = 'eng' //language code according to {{dollar}}data_tab/osu_facets settings. Use different values in different www_f_{{lng}} directories
+
+**II.4.3  Add a new html element** with attribute id=”facets” to some of the short-results OPAC templates. Like
+     <div id=”facets”></div>
+It will be used for displaying facets after their getting through AJAX and processing.
+Still, the definition of the html element for displaying facets might be more sophisticated, due to definition of CSS, floating or reserving space before AJAX loading. Cf. the following chapter for II.4.3.1. for possible setting this tested at University of Ostrava.
+
+**II.4.3.1. Possible setting of html element for displaying facets.**
+Using this example, facets are added to the right side of the table with short-results (and other page contents after the table till “copyright” section. Until facets are loaded through AJAX and shown, a free space is left of the place to avoid “dancing” of web page after loading. If the browser window has lesser width than 980 pixels, loading and displaying facets is suppressed.  
+The table with short-results and other contents after it must be inserted to a new div element with id=”main_contents” for proper setting of element floating. Cf. live version at [http://aleph.osu.cz](http://aleph.osu.cz)
+
+1. File/template `short-include-2`
+Before the table with navigation through results (Records of…, Jump to, Next Page, Previous Page), i,e, before default code lines:
+     <table border=0 width=100%>
+       <tr>
+         <td class=text3 id=bold width=20% nowrap>
+          Records $0100 -$0200 of $0300 (maximum display and sort is $4500 records)
+       </td>
+
+insert a start of the main content div:
+     <div id="main_content"><!--used for facets display and floating-->
+
+2. File/template `short-tail`
+Before the line
+     <include>copyrights
+
+insert the following code:
+     </div>
+     <div id="facets">&nbsp;<!--this space is required for reserving space on page before loading AJAX, do not remove--><h2 style="display: none; white-space: nowrap;">Filter results: <img src="&icon_path/close2.png" style="height: 15px; cursor: pointer;" alt="(X)" title="Hide this selection of filters" onmouseover="this.border='1px';" onmouseout="this.border='0';" onclick="document.getElementById( facets.targetElementID ).innerHTML=''; (document.getElementById('main_content') || document.createElement('span')).style.width='100%';"/></h2></div>
+      
+     <script type="text/javascript" src="/facets/facets.js"></script> <!--set the path to the javascript file-->
+     <script type="text/javascript">
+        var facets=facets || new Object();
+        facets.serverSideScriptPath='/cgi-bin/uncgi/facets.cgi' //set url path to the cgi script accroding to your situation
+        facets.noOfRecs = Number( ( (document.getElementById('getNoOfRecs4facets') || document.createElement('span')).innerHTML.match(/[0-9]+/) || '0')[0] ); //the element 'getNoOfRecs4facets' in short-2-head opac template should contain placheolder $0300, which stands for amount of records found
+        facets.lang = 'eng' //language code according to {{dollar}}data_tab/osu_facets settings. Use different values in different www_f_{{lng}} directories
+        facets.targetElementID = 'facets' //id attribute of html element, where facet should be displayed
+        facets.serverFurl = '&server_f'.replace(/http[s]*:/, window.location.protocol);
+   //suppress display of facets for devices with width less 980px
+        if ( window.innerWidth >=980 || document.documentElement.offsetWidth >= 980 ) { facets.ask(); }
+        else { document.getElementById( 'main_content' || document.createElement('span') ).style.width='100%'; }
+     </script>
+
+This code consists of closing div (</div>) for the id=”main_content” element; div for facets. This div has a h2 heading, which is hidden primarily and displayed not until facet values are loaded. A small image with cross close2.php is added after this heading text. You may use any image with cross as a symbol closing for this and save it in www_f_{{lng}}/icon directory. Clicking this cross makes hiding the facet div and extension of the “main_content” to whole window width.   
+Simple `facets.ask();` at the end of the script is replaced here by condition check of browser window width and suppression of facet displaying in too narrow windows/displays. The minimal window width is set to 980 pixels here. Note that this min. width may change its ideal values according to local setting of contents and columns in the short-table with results. Tested browsers do not want to narrow tables together with window ad infinitum, but at certain level that would cause nasty text breaking stop the table narrowing and hide a part of it using horizontal ruler for navigation. You should test the ideal value according to local settings.   
+
+3. CSS
+In the `$httpd_root/htdocs/exlibris.css` (or any other CSS definition if you use such), add the following definition for “main_content” and “facets” elements.
+     * { box-sizing: border-box; }
+     #main_content { width: 85%; float: left; margin-right: 1eM; overflow: hidden;}
+     #facets {  font-size: 70%;}
+     #facets::after {content:''; display:block; clear:both; }
+
+##Known issues
+Retrieving of facet values for each search set is very slow, it usually takes several seconds until these are displayed in OPAC. Replacing the present querying X-server for getting doc numbers of the current search set might be possibly replaced by select to database, vir01 user, table with search set results used commonly by OPAC.
