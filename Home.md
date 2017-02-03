@@ -60,3 +60,71 @@ See heading and comments of this osu_facets table for instructions, how to fill 
 ###I.3 Purposed definition of facets
 This is purposed and possible definition of facets for ALEPH BIB base that can be used or modified up to local demands. This setting is based on Marc21 format and AACR2 and RDA cataloguing rules. Language settings are for English and Czech. The facets defined here are (starting with ACC heading code used):
 
+-	AUT authors: taken from fields 100, 700, using acc headings AUT; with omitting subfields 4, 7 (authority identifier and relator code), sorted by amount of occurrences in search set results.
+-	SUB subjects: taken from fields 600, 610, 611, 630, 648, 650, 651, 653, 690, using acc headings SUB; omitting subfields 2, 7 (authority identifier and dictionary/thesaurus code) , sorted by amount of occurrences in search set results.
+-	GNR genre: taken from fields 655 and 008/position 24-27, 33 (for books – FMT BK recs only). The coded values from 008 field are converted to natural language using genre-abbrev-eng.fix (for English), resp. genre-abbrev-cze.fix (for Czech), using  expanded GNR field, which is indexed. Only 655 field, subfield a is used. Sorted by amount of occurrences in search set results.
+-	FLN language: taken from fields 008/positions 35-37 and fields 041. These fields/position are expanded to virtual field LNG, which is transferred from Marc21 codes to natural language names using tab_abbrev
+-	FYR year of publishing – taken from 008, 260, 264 Marc21 fields using standard ALEPH expand procedure expand_doc_date_yrr. Then modified by own expansion procedure osu_facets_year.pl, which changes years between 1900-2000 to decades (1900-1909, 1910-1919 etc.) and years before 1900 to centuries (1800-1899, 1700-1799 etc.). Sorted by facet value descending.
+-	FAU target audience – taken from field 008 / position  22 (only for records with FMT field values BK, MU, VM; i.e. books, music, and visual material). Modified to natural language using audience-abbrev-eng.fix (for English), resp. audience-abbrev-cze.fix (for Czech), using expanded FAD field, which is indexed. Sorted by amount of occurrences in search set results.
+
+Definitions for particular configuration tables for creating headings, expansion, fixes and definition of facets   
+
+a) `tab00.{lng}` [i.e. tab00.eng, tab00.eng and suchlike according to languages defined]
+	Add or check the following lines – definition of acc headings. Note that headings AUT, SUB and might GNR are potentially already defined in your system.
+
+     H AUT   ACC     01 00       00       Authors
+     H SUB   ACC     01 00       00       Subjects
+     H GNR   ACC     01 00       00       Genre/Form
+     H FLN   ACC     01 00       00       Facets-language
+     H FYR   ACC     01 00       00       Facets-year
+
+Check the column 5 - Filing procedure (specified in tab_filing), if such filing is defined in your system or modify it according to local usage of filing. Change column 11 – heading name by language version of the table    
+
+b) `tab11_acc`
+	Add or check the following lines – definition of acc headings. Note that headings AUT, SUB and might GNR are potentially already defined in your system and might have different subfields, indicators and some definition of subfield filter (column 3)
+
+     100##                    AUT   abcdq0789
+     600##                    SUB   -eh468
+     610##                    SUB   -h4682
+     611##                    SUB   -h4682
+     630##                    SUB   adfgklmnoprs097
+     648##                    SUB   avxyz27
+     650##                    SUB   a27
+     651##                    SUB   a27
+     653##                    SUB   -68
+     655##                    GNR   -wi
+     690##                    SUB   a7
+     700##                     AUT   abcdklmnopqrstu0789
+     LNG##                    FLN   a
+     GNR##                    FGN   a
+     FYR##                    FYR   a
+
+ c) `tab_expand`
+	Add or check the following expansions defined in $data_tab/tab_expand used for this purposed settings
+
+     ACC        fix_doc_do_file_08             language-abbrev.fix
+     ACC        fix_doc_do_file_08             genre-abbrev.fix
+     ACC        fix_doc_do_file_08             audience-abbrev.fix
+     ACC        expand_doc_fix_abbreviation    REPLACE
+     ACC        expand_doc_date_yrr
+     ACC        osu_facets_year.pl
+
+d) fix/expansion definitions or script used by preceding definition of tab_expand   
+      Take/download files `language-abbrev.fix`, `genre-abbrev.fix`, `audience-abbrev.fix` and save them to `$data_tab/import directory`  
+
+Download file `tab_abbrev_LNG_only_cze` – for Czech, or `tab_abbrev_LNG_only_eng` – for English, and copy its content to file `$data_tab/tab_abbrev`. This setting is used for expansion of language code in expanded LNG field to natural language according to Marc21 language code list.
+
+      Download own expansion script `osu_facets_year.pl` and save it to `$aleph_exe` directory. As the $aleph_exe dir is located in “a” branch of ALEPH directory tree, we recommend to save it somewhere else in your own directories and create a symlink to it from $aleph_exe directory. ALEPH version 21 needed for this (cf. [http://knowledge.exlibrisgroup.com/@api/deki/files/27349/Writing_Expand_Routines_in_any_Programing_Language.pptx](http://knowledge.exlibrisgroup.com/@api/deki/files/27349/Writing_Expand_Routines_in_any_Programing_Language.pptx)) 
+
+
+e) `$data_tab/osu_facets file`, Part II – definition of facets
+
+     !1  2      3 4
+     !!!-!!!!!!-!-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!... ...
+     AUT -47    F cze=Autoři;eng=Authors
+     SUB -27    F cze=Předměty;eng=Subjects
+     FGN a      F cze=Žánr;eng=Genre
+     FLN a      F cze=Jazyk;eng=Language
+     FYR a      D cze=Rok;eng=Year
+     FAD a      F cze=Uživatelské určení;eng=Audience
+
