@@ -9,10 +9,10 @@ Front-end process: On OPAC short-results web page a search set No. and amount of
 
 The facets as to their type and contents can be defined fully upon admin decision. The amount of facets values for each type can be limited to total amount of displayed recommendations, as well as to amount of primarily displayed with link “show more” to display others. The procession can be defined for more OPAC language versions. Sorting of facet values in each group can be set as: by no. of corresponding recs descending and by alphabet ascending or descending.
 
-**Creator**: Matyas Franciszek Bajger ( http://bajger.wz.cz, matyas.bajger@seznam.cz ), University of Ostrava Library (http://library.osu.eu) , 2016-2017.
-**Licence**: GNU GPL version 3.0
-**Live example**: [http://aleph.osu.cz](http://aleph.osu.cz) (University of Ostrava Library)
- ![scrrenshot live example](aleph.osu.cz/facets/pack/aleph_facets_live_screenshot.jpg)  
+**Creator**: Matyas Franciszek Bajger ( http://bajger.wz.cz, matyas.bajger@seznam.cz ), University of Ostrava Library (http://library.osu.eu) , 2016-2017.   
+**Licence**: GNU GPL version 3.0   
+**Live example**: [http://aleph.osu.cz](http://aleph.osu.cz) (University of Ostrava Library)   
+ ![screenshot live example](http://aleph.osu.cz/facets/pack/aleph_facets_live_screenshot.jpg)  
 
 
 # Implementation
@@ -42,16 +42,16 @@ Define facets as common ALEPH ACC headings using common definition tables/files 
 Take (download) an empty defintion table – file `osu_facets` and save it in `$data_tab` directory of the corresponding BIB base.  
 Configure this table. Its syntax is conformable to common ALEPH config. tables. Comments are also lines starting with exclamation mark “!”  
 
-Part I of this file – lines starting with at_sign @ - contain general settings for facets. Namely:  
-              BIB base name,   
-              Oracle password for this BIB base,   
-              Oracle SID (for connection to the database) and  Oracle host DNS,   
-              X-server URL (DNS),   
-              Max. lines/values of facets in each group that are showed immediately (others can be displayed after clicking on “show more”)  
-              Max. lines/values of facets in each group that are displayed in total. If more values are found, they are omitted (trimmed).  
-             Language definition for “show more” and “cancel filters” links used in facet html element.  
+**Part I** of this file – lines starting with at_sign @ - contain general settings for facets. Namely:  
+* BIB base name,   
+*               Oracle password for this BIB base,   
+*               Oracle SID (for connection to the database) and  Oracle host DNS,   
+*               X-server URL (DNS),   
+*               Max. lines/values of facets in each group that are showed immediately (others can be displayed after clicking on “show more”)  
+*               Max. lines/values of facets in each group that are displayed in total. If more values are found, they are omitted (trimmed).  
+*              Language definition for “show more” and “cancel filters” links used in facet html element.  
 
-See heading of this osu_facets table for instructions, how to fill up these values.  
+See heading of this `osu_facets` table for instructions, how to fill up these values.  
 
 Part II of the file osu_facets contains definition of particular facets and it is used by `facets.pl` Perl script. They are displayed in OPAC in the same order as listed in this file.  
 This part is used for referring to ACC headings used for facets (col. 1), selecting or omitting subfields from headings (col. 2), sort order of values (col. 3), and names of facets displayed in OPAC for more languages (col. 4). 
@@ -128,3 +128,64 @@ e) `$data_tab/osu_facets file`, Part II – definition of facets
      FYR a      D cze=Rok;eng=Year
      FAD a      F cze=Uživatelské určení;eng=Audience
 
+## II. Scripts and configuration of front-end process – displaying facets in OPAC
+
+The process and implementation of the service for end users consists of modified ALEPH OPAC html templates for short-results view, which must have    
+a) new hidden elements for loading current set number and amount of recs. found,    
+b) load of external facets.js script and    
+c) new element for displaying facets.    
+The `facets.js` gathers the Set No. and No.of recs. and calls cgi script `facets.cgi` using AJAX. This cgi script in CSH is just a simple redirection, which calls Perl script `facets.pl` with two arguments (set no., no. of recs.). The Perl script retrieves doc. numbers of the current search set calling X-server API op=present. Knowing these doc numbers, the script retrieves the relevant facet values as acc headings from Oracle z01, z02 tables in the BIB base, using the setting in osu_facets configuration file. The data are formatted in XML and returned to client, where they are processed again by `facets.js` and displayed.
+
+###II.1. Perl script facets.pl
+Create a directory `./facets` somewhere in your ALEPH filesystem accessible fully by your Aleph Linux user, where you are used to place your own extensions, additions or so. Make a subdirectory under it: `./facets/tmp` , which is used for temporary storing of facets for each search set to avoid repeated redundant calling API and database. This `./tmp` directory is regularly cleared by the Perl script. Simply said do:
+     cd {{dir_upon_your_decision}}
+     mkdir facets
+     mkdir facets/tmp
+Take/download the file `facets.pl` and save it in this `…/facets` directory.
+Edit the file `facets.pl` and replace the line 19 – definition of variable `$configFile`
+     my $configFile='/exlibris/aleph/u2X_X/xxx01/tab/osu_facets';
+to real full path of your BIB tab directory.   
+
+Now, you should also check if all needed modules of Perl are installed. Try to run following commands in Linux commandline:
+     $aleph_product/local/perl/bin/perldoc -l XML::XPath 
+     $aleph_product/local/perl/bin/perldoc -l DBI
+     $aleph_product/local/perl/bin/perldoc -l LWP
+     $aleph_product/local/perl/bin/perldoc -l POSIX 
+All these command should return a path and filename for the particular module.
+If you meet the response: _No documentation found for "…"_, this Perl module is missing in your system and must be added.
+
+###II.2. CGI script facets.js
+This needs enabled settings of CGI execution in your Apache. If you do not use CGI or not sure, check your `$httpd_root/conf/httpd.conf` file. This Apache config should contain the following lines, when u2X_X is changed to real version and instance of the ALEPH.
+
+     ScriptAlias /cgi-bin/ "/exlibris/aleph/u2X_X/alephe/apache/cgi-bin/"
+         <Directory "/exlibris/aleph/u2X_X/alephe/apache/cgi-bin">
+             AllowOverride None
+             Options None
+             Order allow,deny
+             Allow from all
+         </Directory>
+If you do not find these lines in the httpd.conf file, add them and restart Apache. Of course, you may also use another directory for cgi scripts up to your settings. The script was also tested on uncgi frontend for processing queries (see [http://www.midwinter.com/~koreth/uncgi.html](http://www.midwinter.com/~koreth/uncgi.html)).   
+
+Take/download the script `facets.cgi` and save it to the directory set for CGI usage. This may be, according to settings above, the dir: `/exlibris/aleph/u2X_X/alephe/apache/cgi-bin` or simply `$httpd_root/cgi-bin`
+
+Makes this script executable
+     chmod +x facets.cgi
+
+Edit the file `facets.cgi` and set two variables on lines 3 and 4:
+     set facets_dir="{{some_dir_upon_to_your_decision}}/facets/"   -  this is directory where you have saved the facets.pl Perl 
+     perl_location="/exlibris/aleph/a2X_X/product/local/perl/bin/perl"   - this is path to Perl used for execution of the Perl script. If you use ALEPH distribution of Perl, just modify the path here to version and instance of your system (a20_1, a22_2 etc.).
+
+###II.3. Javascript facets.js
+Make a directory `./facets` in your “htdocs” directory
+     mkdir $httpd_root/htdocs/facets
+Take/download the file `facets.js` and save it to this dir.
+Of course, you can also use other directories defined in Apache, like directly $httpd_root/htdocs/ , but change this path also in OPAC templates, when the script is called.
+
+###II.4  OPAC html templates stored in $alephe_root/www_f_{{lng}} directory
+Note that if you use more bases in OPAC (including authority or external Z39.50 bases), you should make this settings in files defined for the desired BIB base only, so with suffix of this base (like “-xxx01”), or have/make this specific base based setting for templates for all other used bases.
+
+**II.4.1. File/template short-2-head**   
+Anywhere in the body section of the file (might at the end) insert the following two lines:
+     <span id="getSearchSet4facets" style="display:none;">$2200</span>
+     <span id="getNoOfRecs4facets" style="display:none;">$0300</span>
+These are two hidden html elements that store Search Set Number and Number of Records Found from ALEPH placeholders. They are used later by facet methods in `facet.js`   
