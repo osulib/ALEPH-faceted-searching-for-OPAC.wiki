@@ -114,7 +114,7 @@ d) fix/expansion definitions or script used by preceding definition of tab_expan
 
 Download file `tab_abbrev_LNG_only_cze` – for Czech, or `tab_abbrev_LNG_only_eng` – for English, and copy its content to file `$data_tab/tab_abbrev`. This setting is used for expansion of language code in expanded LNG field to natural language according to Marc21 language code list.
 
-      Download own expansion script `osu_facets_year.pl` and save it to `$aleph_exe` directory. As the $aleph_exe dir is located in “a” branch of ALEPH directory tree, we recommend to save it somewhere else in your own directories and create a symlink to it from $aleph_exe directory. ALEPH version 21 needed for this (cf. [http://knowledge.exlibrisgroup.com/@api/deki/files/27349/Writing_Expand_Routines_in_any_Programing_Language.pptx](http://knowledge.exlibrisgroup.com/@api/deki/files/27349/Writing_Expand_Routines_in_any_Programing_Language.pptx)) 
+Download own expansion script `osu_facets_year.pl` and save it to `$aleph_exe` directory. As the $aleph_exe dir is located in “a” branch of ALEPH directory tree, we recommend to save it somewhere else in your own directories and create a symlink to it from $aleph_exe directory. ALEPH version 21 needed for this (cf. [http://knowledge.exlibrisgroup.com/@api/deki/files/27349/Writing_Expand_Routines_in_any_Programing_Language.pptx](http://knowledge.exlibrisgroup.com/@api/deki/files/27349/Writing_Expand_Routines_in_any_Programing_Language.pptx)) 
 
 
 e) `$data_tab/osu_facets file`, Part II – definition of facets
