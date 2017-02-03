@@ -229,11 +229,12 @@ Still, the definition of the html element for displaying facets might be more so
 Using this example, facets are added to the right side of the table with short-results (and other page contents after the table till “copyright” section. Until facets are loaded through AJAX and shown, a free space is left of the place to avoid “dancing” of web page after loading. If the browser window has lesser width than 980 pixels, loading and displaying facets is suppressed.  
 The table with short-results and other contents after it must be inserted to a new div element with id=”main_contents” for proper setting of element floating. Cf. live version at [http://aleph.osu.cz](http://aleph.osu.cz)
 
-1. File/template `short-include-2`
-Before the table with navigation through results (Records of…, Jump to, Next Page, Previous Page), i,e, before default code lines:       
-     <table border=0 width=100%>
-       <tr>
-         <td class=text3 id=bold width=20% nowrap>
+a] File/template `short-include-2`
+Before the table with navigation through results (Records of…, Jump to, Next Page, Previous Page), i,e, before default code lines:   
+
+      <table border=0 width=100%>
+      <tr>
+       <td class=text3 id=bold width=20% nowrap>
           Records $0100 -$0200 of $0300 (maximum display and sort is $4500 records)
        </td>
 
@@ -241,7 +242,7 @@ insert a start of the main content div:
 
      <div id="main_content"><!--used for facets display and floating-->
 
-2. File/template `short-tail`
+b] File/template `short-tail`
 Before the line     
 
      <include>copyrights
@@ -258,17 +259,15 @@ insert the following code:
         facets.noOfRecs = Number( ( (document.getElementById('getNoOfRecs4facets') || document.createElement('span')).innerHTML.match(/[0-9]+/) || '0')[0] ); //the element 'getNoOfRecs4facets' in short-2-head opac template should contain placheolder $0300, which stands for amount of records found
         facets.lang = 'eng' //language code according to {{dollar}}data_tab/osu_facets settings. Use different values in different www_f_{{lng}} directories
         facets.targetElementID = 'facets' //id attribute of html element, where facet should be displayed
-        facets.serverFurl = '&server_f'.replace(/http[s]*:/, window.location.protocol);
-   //suppress display of facets for devices with width less 980px
+        facets.serverFurl = '&server_f'.replace(/http[s]*:/, window.location.protocol);  //suppress display of facets for devices with width less 980px
         if ( window.innerWidth >=980 || document.documentElement.offsetWidth >= 980 ) { facets.ask(); }
         else { document.getElementById( 'main_content' || document.createElement('span') ).style.width='100%'; }
      </script>
 
-This code consists of closing div (</div>) for the id=”main_content” element; div for facets. This div has a h2 heading, which is hidden primarily and displayed not until facet values are loaded. A small image with cross close2.php is added after this heading text. You may use any image with cross as a symbol closing for this and save it in www_f_{{lng}}/icon directory. Clicking this cross makes hiding the facet div and extension of the “main_content” to whole window width.   
+This code consists of closing div tag for the ```id=”main_content”``` element; div for facets. This div has a h2 heading, which is hidden primarily and displayed not until facet values are loaded. A small image with cross ```close2.php``` is added after this heading text. You may use any image with cross as a symbol closing for this and save it in ```www_f_{{lng}}/icon``` directory. Clicking this cross makes hiding the facet div and extension of the “main_content” to whole window width.   
 Simple `facets.ask();` at the end of the script is replaced here by condition check of browser window width and suppression of facet displaying in too narrow windows/displays. The minimal window width is set to 980 pixels here. Note that this min. width may change its ideal values according to local setting of contents and columns in the short-table with results. Tested browsers do not want to narrow tables together with window ad infinitum, but at certain level that would cause nasty text breaking stop the table narrowing and hide a part of it using horizontal ruler for navigation. You should test the ideal value according to local settings.   
 
-3. CSS
-In the `$httpd_root/htdocs/exlibris.css` (or any other CSS definition if you use such), add the following definition for “main_content” and “facets” elements.     
+ c] CSS in the `$httpd_root/htdocs/exlibris.css` (or any other CSS definition if you use such), add the following definition for “main_content” and “facets” elements.     
 
      * { box-sizing: border-box; }
      #main_content { width: 85%; float: left; margin-right: 1eM; overflow: hidden;}
