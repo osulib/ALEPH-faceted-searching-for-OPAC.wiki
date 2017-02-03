@@ -230,8 +230,7 @@ Using this example, facets are added to the right side of the table with short-r
 The table with short-results and other contents after it must be inserted to a new div element with id=”main_contents” for proper setting of element floating. Cf. live version at [http://aleph.osu.cz](http://aleph.osu.cz)
 
 1. File/template `short-include-2`
-Before the table with navigation through results (Records of…, Jump to, Next Page, Previous Page), i,e, before default code lines:    
-
+Before the table with navigation through results (Records of…, Jump to, Next Page, Previous Page), i,e, before default code lines:       
      <table border=0 width=100%>
        <tr>
          <td class=text3 id=bold width=20% nowrap>
