@@ -192,8 +192,8 @@ Of course, you can also use other directories defined in Apache, like directly $
 ###II.4  OPAC html templates stored in $alephe_root/www_f_{{lng}} directory
 Note that if you use more bases in OPAC (including authority or external Z39.50 bases), you should make this settings in files defined for the desired BIB base only, so with suffix of this base (like “-xxx01”), or have/make this specific base based setting for templates for all other used bases.
 
-**II.4.1. File/template short-2-head**   
-Anywhere in the body section of the file (might at the end) insert the following two lines:     
+**II.4.1. Files/templates short-1-head and short-2-head**   
+In both files, anywhere in the body section of the file (might at the end) insert the following two lines:     
 
      <span id="getSearchSet4facets" style="display:none;">$2200</span>
      <span id="getNoOfRecs4facets" style="display:none;">$0300</span>
