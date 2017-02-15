@@ -1,4 +1,4 @@
-# FACET SEARCHING FOR ALEPH OPAC
+# FACETED SEARCHING FOR ALEPH OPAC
 
 ## Requirements:
 ALEPH version 21 (for below purposed procession of years of publishing, otherwise ver. 18); ALEPH X-server, Perl with implemented modules: XML::XPath (this one might not be included in Perl ALEPH distribution), DBI, LWP, POSIX, 
